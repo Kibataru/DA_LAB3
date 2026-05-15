@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 40px 20px;
+            color: #333;
+            background-color: #f9f9fa;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        .form-container {
+            background: white; padding: 30px; border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px;
+        }
+        textarea, input[type="file"] {
+            width: 100%; margin-top: 10px; margin-bottom: 20px;
+            padding: 10px; border: 1px solid #ccc; border-radius: 6px;
+            box-sizing: border-box;
+        }
+        textarea { height: 100px; resize: vertical; }
+        button {
+            padding: 12px 24px; background: #0056b3; color: white;
+            border: none; border-radius: 6px; cursor: pointer;
+            font-size: 16px; font-weight: bold; width: 100%; transition: 0.3s;
+        }
+        button:hover { background: #004494; }
+        button:disabled { background: #95a5a6; cursor: not-allowed; } /* Стиль для неактивной кнопки */
+
+        .result-box {
+            background: white; padding: 40px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .result-box h1, .result-box h2, .result-box h3 { color: #0056b3; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px;}
+        .result-box ul { line-height: 1.6; }
+        .result-box strong { color: #2c3e50; }
+        #raw-result { display: none; }
+
+        #loader-container {
+            display: none;
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: #eef5fb;
+            border-radius: 8px;
+            border: 1px dashed #0056b3;
+        }
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0056b3;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Data Analyst</h1>
+
+    <div class="form-container">
+        <form id="upload-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label><strong>1. Загрузите датасет (CSV / Excel):</strong></label><br>
+            {{ form.dataset }}
+            <br>
+            <label><strong>2. Что именно нужно найти? (Контекст / Промпт):</strong></label><br>
+            {{ form.instructions }}
+
+            <button type="submit" id="submit-btn"> Запустить ИИ-Аналитику</button>
+        </form>
+
+        <div id="loader-container">
+            <div class="spinner"></div>
+            <h3 style="margin: 0; color: #0056b3;">Агент анализирует данные...</h3>
+            <p style="color: #555; margin-top: 10px;">Нейросеть пишет Python-код, изучает таблицу и формирует отчет.<br>Пожалуйста, подождите.</p>
+        </div>
+    </div>
+
+    {% if result %}
+    <div class="result-box">
+        <div id="raw-result">{{ result }}</div>
+        <div id="formatted-result"></div>
+    </div>
+    {% endif %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var rawResultDiv = document.getElementById("raw-result");
+            if (rawResultDiv) {
+                var rawText = rawResultDiv.textContent;
+                document.getElementById("formatted-result").innerHTML = marked.parse(rawText);
+
+
+                document.querySelector('.result-box').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+
+        document.getElementById("upload-form").addEventListener("submit", function() {
+            var btn = document.getElementById("submit-btn");
+            var loader = document.getElementById("loader-container");
+            var resultBox = document.querySelector(".result-box");
+
+            btn.disabled = true;
+            btn.innerHTML = "Идет анализ...";
+
+            loader.style.display = "block";
+
+            if (resultBox) {
+                resultBox.style.opacity = "0.3";
+            }
+        });
+    </script>
+</body>
+</html>
